@@ -38,6 +38,9 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    h1, h2 { text-wrap: balance; }
+    p { text-wrap: pretty; }
+
     .mono {
       font-family: 'JetBrains Mono', monospace;
       font-variant-numeric: tabular-nums;
@@ -232,15 +235,21 @@
 
     .primary-actions {
       display: grid;
-      grid-template-columns: 1fr 1.45fr;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-block-end: 8px;
+    }
+    .funnel-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
     .btn {
-      min-block-size: 42px;
-      padding: 9px 12px;
+      min-block-size: 40px;
+      padding: 8px 10px;
       border-radius: var(--radius-sm);
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.77rem;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
@@ -254,10 +263,20 @@
       background: var(--surface-2);
       color: var(--text);
     }
+    .btn-ice {
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+    }
     .btn-wa {
       border: none;
       background: #25d366;
       color: #05180c;
+    }
+    .btn-followup {
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fcd34d;
     }
 
     .secondary-actions {
@@ -287,7 +306,7 @@
   <div class="container">
     <header class="header-card">
       <h1>Central Multi-Nicho · Barranquilla</h1>
-      <p>Demos minimalistas listas para mostrar y enviar en un toque para Barberías, Restaurantes y Salones de Belleza.</p>
+      <p>Usa primero <strong>"1. Rompehielo (Sin link)"</strong>: en WhatsApp los enlaces de números desconocidos salen bloqueados hasta que el negocio te responda por primera vez. Apenas contesten, tocas <strong>"2. Enviar Demo"</strong>.</p>
 
       <div class="niche-tabs" role="tablist" aria-label="Verticales de negocio">
         <button type="button" class="niche-tab active" id="tab_barberia" onclick="switchNiche('barberia')">Barberías</button>
@@ -439,14 +458,23 @@
       return `Hola equipo de *${lead.name}*, ¿cómo están? Soy Andrés, desarrollador web en Barranquilla.\n\nLes diseñé una demo minimalista de *Reservas Online* con el nombre de *${lead.name}* (incluye bloqueo automático de horas ocupadas por barbero y protección anti-inasistencias con anticipo Nequi o liberación en un toque):\n\n${demoUrl}\n\nPruébenla desde el celular. Si les gusta cómo funciona, se las dejo personalizada con sus precios y barberos reales por ${price} (pago único, sin mensualidades). ¿Qué les parece?`;
     }
 
-    function sendWa(id) {
+    function buildIcebreaker(lead) {
+      const kind = activeNiche === "restaurante" ? "su menú y pedidos por WhatsApp" : activeNiche === "estilista" ? "su agenda de citas" : "su sistema de turnos";
+      return `Hola equipo de *${lead.name}*, buenas. Soy Andrés acá en Barranquilla, ¿este chat lo revisa el administrador o encargado? Les armé una muestra gratuita con el nombre de *${lead.name}* para optimizar ${kind} y quería saber si se las puedo mostrar por aquí sin compromiso.`;
+    }
+
+    function buildFollowup(lead) {
+      return `Hola equipo de *${lead.name}*, paso rápido por si el enlace anterior les salió en gris sin poder tocarlo (WhatsApp bloquea los enlaces cuando uno escribe por primera vez). Si me responden con un "Hola" o un 👍 ya les deja abrir la muestra directa con el nombre de su negocio.`;
+    }
+
+    function sendStep(id, step) {
       const lead = getLeadsForNiche(activeNiche).find(x => x.id === id);
       if (!lead) return;
       const price = document.getElementById("offerPrice").value;
       const url = buildDemoLink(lead);
-      const msg = buildPitch(lead, url, price);
+      const msg = step === "ice" ? buildIcebreaker(lead) : step === "followup" ? buildFollowup(lead) : buildPitch(lead, url, price);
       const sent = getStore("barber_sent_leads", {});
-      sent[id] = true;
+      sent[id] = step;
       setStore("barber_sent_leads", sent);
       render();
       window.open(`https://wa.me/${lead.phone}?text=${encodeURIComponent(msg)}`, "_blank");
@@ -483,8 +511,12 @@
               <div class="mono" style="font-size:0.75rem;margin-block-start:2px;">${dispPh}</div>
             </div>
             <div class="primary-actions">
-              <a class="btn btn-outline" href="${demoUrl}" target="_blank">Ver demo</a>
-              <button type="button" class="btn btn-wa" onclick="sendWa('${l.id}')">${isSent ? 'Reenviar WhatsApp' : 'Enviar WhatsApp'}</button>
+              <button type="button" class="btn btn-ice" onclick="sendStep('${l.id}', 'ice')">1. Rompehielo (Sin link)</button>
+              <button type="button" class="btn btn-wa" onclick="sendStep('${l.id}', 'demo')">2. Enviar Demo</button>
+            </div>
+            <div class="funnel-actions">
+              <a class="btn btn-outline" href="${demoUrl}" target="_blank">Ver su Demo</a>
+              <button type="button" class="btn btn-followup" onclick="sendStep('${l.id}', 'followup')">3. Rescate (Dejó en visto)</button>
             </div>
             <div class="secondary-actions">
               <button type="button" class="link-mini" onclick="editPhone('${l.id}')">Cambiar número</button>

@@ -68,6 +68,13 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+    p {
+      text-wrap: pretty;
+    }
+
     .mono {
       font-family: 'JetBrains Mono', monospace;
       font-variant-numeric: tabular-nums;
@@ -951,6 +958,123 @@
       cursor: pointer;
     }
 
+    /* Loyalty Card & Smart Upsell + Copy Button (Modern Web Guidance) */
+    .loyalty-strip {
+      margin-block-top: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .stamps-row {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .stamp-dot {
+      inline-size: 24px;
+      block-size: 24px;
+      border-radius: 50%;
+      border: 1.5px dashed var(--border-strong);
+      display: grid;
+      place-content: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .stamp-dot.filled {
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .upsell-banner {
+      margin-block-bottom: 16px;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .upsell-btn {
+      min-block-size: 38px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: var(--bg);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .upsell-btn.added {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    .qr-showcase {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-block-top: 10px;
+    }
+    .qr-img {
+      inline-size: 88px;
+      block-size: 88px;
+      border-radius: 8px;
+      background: #fff;
+      padding: 5px;
+      flex-shrink: 0;
+    }
+    .copy-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-block-top: 8px;
+    }
+    .copy-button {
+      min-inline-size: 32px;
+      min-block-size: 36px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .copy-tip {
+      font-size: 0.75rem;
+      color: var(--success);
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.18s;
+    }
+    .copy-button[data-copied] + .copy-tip,
+    .copy-button[data-failed] + .copy-tip {
+      opacity: 1;
+    }
+    .copy-button[data-failed] + .copy-tip {
+      color: var(--danger);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       ::view-transition-group(*),
       ::view-transition-old(*),
@@ -1028,6 +1152,14 @@
                 <span>Mapa y contacto</span>
               </div>
             </button>
+          </div>
+
+          <div class="loyalty-strip" aria-label="Programa de fidelización">
+            <div>
+              <strong style="display:block;font-size:0.82rem;font-weight:600;">Club VIP · 5to corte con 50% OFF</strong>
+              <span style="font-size:0.72rem;color:var(--text-secondary);">Acumula 1 sello digital en cada reserva completada</span>
+            </div>
+            <div class="stamps-row" id="loyaltyStamps" aria-hidden="true"></div>
           </div>
         </div>
       </div>
@@ -1121,6 +1253,14 @@
         </form>
       </div>
 
+      <div class="upsell-banner">
+        <div>
+          <strong style="display:block;font-size:0.83rem;">Oferta en silla · Mascarilla Detox + Cejas</strong>
+          <span style="font-size:0.73rem;color:var(--text-secondary);">Agrégalo a tu mismo turno por solo <strong class="mono" style="color:var(--text);">+$15.000</strong> (ahorras $10.000)</span>
+        </div>
+        <button type="button" class="upsell-btn" id="upsellToggleBtn" onclick="toggleUpsell()">+ Agregar</button>
+      </div>
+
       <div class="summary-card">
         <div class="summary-row"><span>Estudio</span><strong id="tShop">OG23 Barber Studio</strong></div>
         <div class="summary-row"><span>Servicios</span><strong id="tServices">Combo Imperial</strong></div>
@@ -1137,7 +1277,25 @@
     <!-- BARBER SCHEDULE MANAGEMENT VIEW -->
     <section id="barberView">
       <div class="panel-card">
-        <h2 id="barberHeading" tabindex="-1">Disponibilidad rápida de hoy</h2>
+        <h2 id="barberHeading" tabindex="-1">Código QR de mostrador y enlace directo</h2>
+        <p>Imprime este QR para cada espejo o compártelo en tu biografía de Instagram y WhatsApp Business.</p>
+        <div class="qr-showcase">
+          <img class="qr-img" id="shopQrImg" alt="Código QR de reservas" width="88" height="88" />
+          <div style="min-inline-size:0;flex:1;">
+            <div class="mono" id="publicBookingLink" style="font-size:0.73rem;color:var(--text-secondary);word-break:break-all;"></div>
+            <span class="copy-wrap">
+              <button type="button" class="copy-button" command="--copy" commandfor="publicBookingLink">
+                <svg class="icon" style="inline-size:15px;block-size:15px;" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Copiar link</span>
+              </button>
+              <span class="copy-tip" role="status"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h2>Disponibilidad rápida de hoy</h2>
         <p>Toca cualquier bloque para marcarlo ocupado (cliente presencial) o liberarlo al instante.</p>
         <div class="quick-grid" id="quickBlockGrid"></div>
       </div>
@@ -1236,6 +1394,7 @@
       selectedTime: "4:00 PM",
       guarantee: "deposit",
       pay: "Nequi",
+      upsellAdded: false,
       dates: [],
       bookings: []
     };
@@ -1440,28 +1599,52 @@
     function selectGuarantee(g) { state.guarantee = g; renderTicket(); }
     function setPay(p) { state.pay = p; renderTicket(); }
 
+    function toggleUpsell() {
+      state.upsellAdded = !state.upsellAdded;
+      const btn = document.getElementById("upsellToggleBtn");
+      btn.classList.toggle("added", state.upsellAdded);
+      btn.textContent = state.upsellAdded ? "✓ Agregado" : "+ Agregar";
+      renderTicket();
+    }
+
+    function renderLoyaltyStamps() {
+      const count = Math.min(4, Math.max(2, state.bookings.length - 1));
+      document.getElementById("loyaltyStamps").innerHTML = Array.from({ length: 5 }, (_, i) => `
+        <span class="stamp-dot ${i < count ? 'filled' : ''}">${i === 4 ? '50%' : (i < count ? '✓' : i + 1)}</span>
+      `).join("");
+    }
+
+    function updateShopQr() {
+      const url = window.location.href;
+      document.getElementById("publicBookingLink").textContent = url;
+      document.getElementById("shopQrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}`;
+    }
+
     function getSummary() {
       const chosen = SERVICES.filter(s => state.selectedServices.includes(s.id));
-      const total = chosen.reduce((a, s) => a + s.price, 0);
-      const dur = chosen.reduce((a, s) => a + s.dur, 0);
+      const baseTotal = chosen.reduce((a, s) => a + s.price, 0);
+      const baseDur = chosen.reduce((a, s) => a + s.dur, 0);
+      const total = baseTotal + (state.upsellAdded ? 15000 : 0);
+      const dur = baseDur + (state.upsellAdded ? 15 : 0);
+      const allNames = [...chosen.map(s => s.name), ...(state.upsellAdded ? ["Promo Mascarilla Detox + Cejas"] : [])];
       const barber = BARBERS.find(b => b.id === state.selectedBarber) || BARBERS[0];
       const dateObj = state.dates[state.selectedDateIdx] || state.dates[0];
       const endTime = computeEndTime(state.selectedTime, dur);
       const client = (document.getElementById("clientName").value || "").trim() || "Cliente";
       const phone = (document.getElementById("clientPhone").value || "").trim() || "";
       const guaranteeLabel = state.guarantee === "deposit" ? "Anticipo $10.000 Nequi" : "Confirmación 1h antes";
-      return { chosen, total, dur, barber, dateObj, endTime, client, phone, guaranteeLabel };
+      return { chosen, allNames, total, dur, barber, dateObj, endTime, client, phone, guaranteeLabel };
     }
 
     function renderTicket() {
-      const { chosen, total, dur, barber, dateObj, endTime, guaranteeLabel } = getSummary();
-      document.getElementById("tServices").textContent = chosen.map(s => s.name).join(" + ");
+      const { allNames, total, dur, barber, dateObj, endTime, guaranteeLabel } = getSummary();
+      document.getElementById("tServices").textContent = allNames.join(" + ");
       document.getElementById("tBarber").textContent = barber.name;
       document.getElementById("tDateTime").textContent = `${dateObj.fullLabel} · ${state.selectedTime} – ${endTime}`;
       document.getElementById("tGuarantee").textContent = guaranteeLabel;
       document.getElementById("tTotal").textContent = `${formatCOP(total)} COP`;
       document.getElementById("durationHint").textContent = `${dur} min (${state.selectedTime} – ${endTime})`;
-      document.getElementById("bottomCount").textContent = `${chosen.length} servicio${chosen.length > 1 ? 's' : ''} · ${state.selectedTime}`;
+      document.getElementById("bottomCount").textContent = `${allNames.length} servicio${allNames.length > 1 ? 's' : ''} · ${state.selectedTime}`;
       document.getElementById("bottomTotal").textContent = formatCOP(total);
     }
 
@@ -1480,6 +1663,7 @@
         `────────────────────`,
         `Servicios:`,
         ...chosen.map(s => `• ${s.name} (${formatCOP(s.price)})`),
+        ...(state.upsellAdded ? [`• Promo Mascarilla Detox + Cejas ($15.000)`] : []),
         `Total: *${formatCOP(total)} COP*`
       ].join("\n");
     }
@@ -1625,11 +1809,56 @@
 
       ensureFreeSlot();
       applyBranding();
+      updateShopQr();
+      renderLoyaltyStamps();
       renderServices();
       renderBarbers();
       renderDates();
       renderTimes();
       renderTicket();
+
+      // Modern Web Guidance `copy-button` pattern (Invoker Commands + fallback)
+      const copyTimers = new WeakMap();
+      let lastCopyMsg = "";
+      async function runCopy(button, target) {
+        const text = target.innerText.trim();
+        if (!text) return;
+        let ok = true;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          ok = false;
+        }
+        const tip = button.nextElementSibling;
+        clearTimeout(copyTimers.get(button));
+        button.removeAttribute("data-copied");
+        button.removeAttribute("data-failed");
+        let msg = ok ? "Copiado" : "Error al copiar";
+        if (msg === lastCopyMsg) msg += "\u00A0";
+        lastCopyMsg = msg;
+        tip.textContent = "";
+        void button.offsetWidth;
+        button.setAttribute(ok ? "data-copied" : "data-failed", "");
+        requestAnimationFrame(() => { tip.textContent = msg; });
+        copyTimers.set(button, setTimeout(() => {
+          button.removeAttribute("data-copied");
+          button.removeAttribute("data-failed");
+          tip.textContent = "";
+        }, 2000));
+      }
+      if ("CommandEvent" in window) {
+        document.addEventListener("command", (ev) => {
+          if (ev.command === "--copy") runCopy(ev.source, ev.target);
+        }, true);
+      } else {
+        document.addEventListener("click", (ev) => {
+          if (ev.defaultPrevented) return;
+          const btn = ev.target.closest('button[command="--copy"]');
+          if (!btn) return;
+          const target = document.getElementById(btn.getAttribute("commandfor"));
+          if (target) runCopy(btn, target);
+        });
+      }
 
       if (!("closedBy" in HTMLDialogElement.prototype)) {
         for (const dlg of document.querySelectorAll('dialog[closedby="any"]')) {
